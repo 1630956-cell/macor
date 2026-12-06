@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Pepsi Macro</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#131f33; --muted:#9aabc2; --text:#f4f7fb; --blue:#55a7ff; --line:#263750; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--text); background:radial-gradient(circle at 15% 5%,#17375c 0,transparent 35%),linear-gradient(145deg,#080e19,#101b2c); }
+    main { width:min(100%,560px); background:rgba(19,31,51,.96); border:1px solid var(--line); border-radius:22px; padding:28px; box-shadow:0 24px 70px #0008; }
+    .brand { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+    .logo { width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#4ca8ff,#1760bd);font-weight:900;font-size:21px; }
+    h1 { margin:0; font-size:25px; letter-spacing:-.5px; }
+    .sub { margin:0 0 24px; color:var(--muted); }
+    label { display:block; font-size:13px; font-weight:700; color:#c6d4e7; margin:17px 0 7px; }
+    input { width:100%; padding:14px 15px; border-radius:12px; border:1px solid #344964; background:#0b1525; color:var(--text); font:inherit; outline:none; }
+    input:focus { border-color:var(--blue); box-shadow:0 0 0 3px #55a7ff22; }
+    .row { display:flex; gap:10px; margin-top:12px; }
+    button { border:0; border-radius:12px; padding:13px 16px; font:700 14px system-ui; cursor:pointer; }
+    button.primary { background:var(--blue); color:#061426; flex:1; }
+    button.secondary { background:#263a56; color:var(--text); }
+    button:hover { filter:brightness(1.08); }
+    .hint { color:var(--muted); font-size:12px; margin-top:8px; }
+    .status { min-height:24px; margin-top:13px; font-size:13px; color:#b9d8ff; }
+    .notice { margin-top:22px; padding:13px 14px; border:1px solid #4b3d23; background:#2b2417; color:#e9d7ad; border-radius:12px; font-size:12px; }
+    footer { margin-top:18px; color:#71849e; font-size:11px; text-align:center; }
+    @media(max-width:480px){ main{padding:21px}.row{flex-direction:column} }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><div class="logo">P</div><h1>Pepsi Macro</h1></div>
+    <p class="sub">Key helper for quick manual redemption.</p>
+
+    <label for="key">KEY</label>
+    <input id="key" type="text" autocomplete="off" spellcheck="false" placeholder="Paste or type your 32-character key">
+    <div class="hint">Accepts 32-character letters-and-numbers keys, including hexadecimal keys.</div>
+
+    <div class="row">
+      <button class="primary" id="copy">Copy key</button>
+      <button class="secondary" id="clear">Clear</button>
+    </div>
+
+    <label for="redeemUrl">LUARMOR REDEMPTION PAGE</label>
+    <input id="redeemUrl" type="url" placeholder="Paste your Luarmor redeem page URL">
+    <div class="row">
+      <button class="primary" id="open">Open redemption page</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <div class="notice">
+      This page prepares and copies the key, then opens the redemption page. Browser security prevents this website from automatically filling or submitting a form on another site's page.
+    </div>
+    <footer>Pepsi Macro · Runs locally in your browser</footer>
+  </main>
+<script>
+(() => {
+  const key = document.getElementById('key');
+  const url = document.getElementById('redeemUrl');
+  const status = document.getElementById('status');
+  const valid = value => /^[A-Za-z0-9]{32}$/.test(value.trim());
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    const value = key.value.trim();
+    if (!valid(value)) {
+      status.textContent = 'Enter a valid 32-character key first.';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = 'Key copied. Paste it into Luarmor’s redeem box.';
+    } catch {
+      key.focus(); key.select();
+      status.textContent = 'Select the key and press Ctrl+C to copy it.';
+    }
+  });
+
+  document.getElementById('clear').addEventListener('click', () => {
+    key.value = '';
+    status.textContent = 'Key cleared.';
+    key.focus();
+  });
+
+  document.getElementById('open').addEventListener('click', () => {
+    const destination = url.value.trim();
+    if (!destination) {
+      status.textContent = 'Paste your Luarmor redemption page URL first.';
+      url.focus();
+      return;
+    }
+    try {
+      const parsed = new URL(destination);
+      if (parsed.protocol !== 'https:') throw new Error('https required');
+      window.open(parsed.href, '_blank', 'noopener,noreferrer');
+      status.textContent = 'Redemption page opened. Copy the key here, then paste it there.';
+    } catch {
+      status.textContent = 'Enter a valid HTTPS URL.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
